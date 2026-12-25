@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Schweinefunk – Retro Pig War</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#2b2d24">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='8' fill='%23e79a94'/%3E%3Cellipse cx='8' cy='10' rx='4' ry='3' fill='%23b85a5c'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-screen="join">
+
+<main id="join" class="screen">
+  <h1>Schweine&shy;funk</h1>
+  <p class="lead">Dein Handy wird zum Controller.</p>
+  <form id="join-form" autocomplete="off">
+    <label>Dienstgrad und Name
+      <input id="name" maxlength="16" placeholder="z. B. Gefreiter Speck" enterkeyhint="next">
+    </label>
+    <label>Einsatzcode vom iPad
+      <input id="code" maxlength="4" placeholder="ABCD" autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="go">
+    </label>
+    <button id="go" class="big">Einrücken!</button>
+    <p id="join-msg" role="status"></p>
+  </form>
+</main>
+
+<main id="pad" class="screen">
+  <header>
+    <span id="led" aria-hidden="true"></span>
+    <span id="who"><span id="me">–</span><span id="turn" role="status"></span></span>
+    <span id="net" role="status">…</span>
+    <button id="menu" aria-label="Menü">≡</button>
+  </header>
+
+  <div class="shoulder left">
+    <button class="key" data-btn="4">◀ Waffe</button>
+  </div>
+  <div class="shoulder right">
+    <button class="key" data-btn="8">Waffe ▶</button>
+  </div>
+
+  <section id="dpad" aria-label="Steuerkreuz">
+    <svg viewBox="0 0 200 200" aria-hidden="true">
+      <circle class="well" cx="100" cy="100" r="98"/>
+      <path class="cross" d="M70 12h60a8 8 0 0 1 8 8v42h42a8 8 0 0 1 8 8v60a8 8 0 0 1-8 8h-42v42a8 8 0 0 1-8 8H70a8 8 0 0 1-8-8v-42H20a8 8 0 0 1-8-8V70a8 8 0 0 1 8-8h42V20a8 8 0 0 1 8-8z"/>
+      <path class="arrow" data-dir="up" d="M100 24l18 24H82z"/>
+      <path class="arrow" data-dir="down" d="M100 176l18-24H82z"/>
+      <path class="arrow" data-dir="left" d="M24 100l24-18v36z"/>
+      <path class="arrow" data-dir="right" d="M176 100l-24-18v36z"/>
+      <circle id="nub" cx="100" cy="100" r="20"/>
+    </svg>
+  </section>
+
+  <section id="mid">
+    <button id="gear" class="key" hidden></button>
+    <div class="aim">
+      <button class="key" data-btn="16">Rohr ▲</button>
+      <button class="key" data-btn="32">Rohr ▼</button>
+    </div>
+    <div class="power">
+      <div id="power" role="slider" aria-label="Schussstärke" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50" tabindex="0"><i></i></div>
+      <span>Wumms <b id="power-val">50</b></span>
+    </div>
+  </section>
+
+  <section id="faces" aria-label="Aktionsknöpfe">
+    <button class="face fire" data-btn="1"><b>Feuer</b></button>
+    <button class="face jump" data-btn="2"><b>Hopp</b></button>
+    <button class="face special" data-btn="64"><b>Grunz</b></button>
+    <button class="face back" data-btn="128"><b>Zug Ende</b></button>
+  </section>
+
+  <div id="wait" hidden><b id="wait-who"></b><span>Mit „Grunz“ darfst du dazwischenrufen.</span></div>
+
+  <div id="arms" hidden><p>Womit darf’s sein?</p><div id="arms-list"></div><button id="arms-close" class="plain">Schließen</button></div>
+
+  <div id="lobby" hidden>
+    <h2 id="outcome" hidden></h2>
+    <ul id="roster"></ul>
+    <p id="lobby-msg"></p>
+    <button id="side" class="plain" hidden></button>
+    <div class="row"><button id="squad-open" class="big olive">Meine Truppe<i id="squad-dot" hidden></i></button>
+    <button id="ready" class="big">Kampfbereit!</button></div>
+  </div>
+
+  <div id="squad" hidden>
+    <header class="bar"><b id="squad-title"></b><button id="squad-close" class="plain">Zurück</button></header>
+    <div id="squad-list"></div>
+  </div>
+
+  <div id="sheet" hidden>
+    <label>Name<input id="rename" maxlength="16"></label>
+    <button id="sheet-ok" class="big">Weiter</button>
+    <details id="help"><summary>So geht’s</summary>
+      <p><b>Steuerkreuz:</b> drehen und laufen. <b>Rohr</b> und <b>Wumms</b> einstellen, <b>Feuer!</b> Ein Schuss je Zug.</p>
+      <p><b>Waffenname</b> antippen öffnet die Liste. <b>Zug Ende</b> gedrückt halten passt. <b>Grunz</b> geht immer.</p>
+      <p>Der Wind steht auf dem iPad oben rechts. Wasser kostet Speck. Nach Dynamit: weglaufen!</p>
+    </details>
+    <button id="fullscreen" class="plain">Vollbild</button>
+    <button id="leave" class="plain">Truppe verlassen</button>
+  </div>
+
+  <div id="lost" hidden role="alert"><b>Funkloch!</b><span id="lost-msg">Suche Hauptquartier …</span></div>
+</main>
+
+<noscript>Ohne JavaScript bleibt der Funk stumm.</noscript>
+<script src="../lib/peerjs.min.js"></script>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

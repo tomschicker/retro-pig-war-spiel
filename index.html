@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Retro Pig War</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#2c3419">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Retro Pig War">
+<style>
+  html, body, #canvas { margin: 0; padding: 0; border: 0; }
+  body { background: #2c3419; color: #ece4c8; overflow: hidden; touch-action: none; position: fixed; inset: 0; font: 20px ui-monospace, Menlo, monospace; }
+  #canvas { display: block; outline: none; }
+  #status { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 18px; text-align: center; padding: 24px; background: #2c3419; }
+  #turn { display: none; position: absolute; inset: 0; z-index: 2; place-content: center; text-align: center; padding: 24px; background: #2c3419; font-size: 24px; }
+  #turn b { display: block; font-size: 64px; line-height: 1.2; }
+  @media (orientation: portrait) and (pointer: coarse) { #turn { display: grid; } }
+  #credit { font-size: 14px; opacity: .75; max-width: 40em; }
+  progress { width: min(320px, 70vw); height: 22px; accent-color: #f0c33c; }
+</style>
+<link id="-gd-engine-icon" rel="icon" type="image/png" href="index.icon.png" />
+<link rel="apple-touch-icon" href="index.apple-touch-icon.png"/>
+<meta name="apple-mobile-web-app-capable" content="yes">
+</head>
+<body>
+<canvas id="canvas"></canvas>
+<div id="status"><span id="notice">Schweine werden geweckt …</span><progress id="progress"></progress><span id="credit">Stimmen: KI-Platzhalter. Stimmen und einige Geräusche: elevenlabs.io</span></div>
+<div id="turn"><span><b>⟳</b>Bitte quer halten.<br>Schweine kämpfen im Breitbild.</span></div>
+<script>
+// Im Heimnetz läuft der Relay ohne HTTPS, und dort sperren Browser AudioWorklets.
+// Godot braucht sie hier nur, um Abspielpositionen zu melden, wartet aber mit
+// jedem Ton darauf. Ein stummer Ersatzknoten genügt. Mit HTTPS greift er nicht.
+if (!window.isSecureContext && window.AudioContext && !('audioWorklet' in AudioContext.prototype)) {
+  Object.defineProperty(AudioContext.prototype, 'audioWorklet', { value: { addModule: () => Promise.resolve() } });
+  window.AudioWorkletNode = function (ctx) {
+    const node = ctx.createGain();
+    node.gain.value = 0;
+    node.port = { onmessage: null, postMessage() {}, close() {} };
+    node.parameters = { get: () => node.gain };
+    return node;
+  };
+}
+</script>
+<script src="index.js"></script>
+<script>
+// Liegt das Spiel auf einer reinen Webseite, nennt config.json den Weg zu den
+// Handys. Beim Relay gibt es die Datei hier nicht.
+const load = src => new Promise((ok, bad) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = bad; document.head.append(s); });
+const prepare = async () => {
+  const r = await fetch('config.json', { cache: 'no-store' }).catch(() => null);
+  const cfg = r?.ok ? await r.json().catch(() => null) : null;
+  if (cfg?.mode !== 'p2p') return;
+  window.rpwConfig = cfg;
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+  if (!('DecompressionStream' in window)) throw new Error('Dieses Gerät ist zu alt. Nötig ist iPadOS 16.4 oder neuer.');
+  // Kleiner Download: vorab gepackte Dateien im Browser entpacken.
+  const plain = window.fetch.bind(window);
+  window.fetch = async (input, init) => {
+    const name = String(input?.url ?? input).split('?')[0].split('/').pop();
+    if (!cfg.gz.includes(name)) return plain(input, init);
+    const packed = await plain(name + '.gz', init);
+    return new Response(packed.body.pipeThrough(new DecompressionStream('gzip')), { headers: { 'Content-Type': name.endsWith('.wasm') ? 'application/wasm' : 'application/octet-stream' } });
+  };
+  await load('lib/peerjs.min.js'); await load('peer_host.js');
+};
+const notice = document.getElementById('notice'), bar = document.getElementById('progress');
+const fail = err => { console.error(err); bar.hidden = true; notice.textContent = 'Start fehlgeschlagen: ' + (err?.message ?? err); };
+const missing = Engine.getMissingFeatures({ threads: false }).filter(m => !m.startsWith('Secure Context'));
+if (missing.length) fail(missing.join(', '));
+else prepare().then(() => new Engine({"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":11346768,"index.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4}).startGame({
+  onProgress(now, total) { if (total > 0) { bar.max = total; bar.value = now; } },
+})).then(() => document.getElementById('status').remove(), fail);
+// iPad: Auto-Sperre verhindern (nur mit HTTPS erlaubt) und Gesten-Zoom abschalten.
+const awake = () => navigator.wakeLock?.request('screen').catch(() => {});
+document.addEventListener('pointerdown', awake, { once: true });
+document.addEventListener('visibilitychange', () => { if (!document.hidden) awake(); });
+document.addEventListener('gesturestart', e => e.preventDefault());
+</script>
+</body>
+</html>
+
