@@ -3,11 +3,11 @@ import { Pad, haptic } from './input.js';
 import { SquadView } from './squad.js';
 
 const $ = id => document.getElementById(id);
-const COLORS = ['#d8402f', '#3f7fd6', '#e8b92e', '#57a83f', '#7d5a9e'];
+const COLORS = ['#d8402f', '#3f7fd6', '#e8b92e', '#57a83f', '#35bdb2', '#7d5a9e'];
 const TEAMS = ['Team Speck', 'Team Schwarte']; // wie src/match/match_rules.gd // wie src/core/palette.gd
 const REASONS = {
   code: 'Der Einsatzcode stimmt nicht. Schau noch mal aufs iPad.',
-  full: 'Die Truppe ist voll. Vier Schweine sind genug.',
+  full: 'Die Truppe ist voll. Mehr als fünf passen nicht in den Schützengraben.',
   version: 'Diese Seite ist veraltet. Bitte neu laden.',
   replaced: 'Du steuerst dein Schwein jetzt in einem anderen Tab.',
 };
@@ -49,7 +49,7 @@ link.addEventListener('lost', ({ detail: tries }) => {
     return;
   }
   $('lost').hidden = false;
-  $('lost-msg').textContent = tries < 4 ? 'Suche Hauptquartier …' : 'Suche weiter. Dein Schwein wartet auf dich.';
+  $('lost-msg').textContent = tries < 4 ? 'Suche Hauptquartier …' : 'Das iPad ist nicht da. Ist das Spiel dort offen und das Handy im selben WLAN?';
 });
 link.addEventListener('rejected', ({ detail: reason }) => {
   mySlot = -1; $('lost').hidden = true;
@@ -109,14 +109,14 @@ link.addEventListener('turn', ({ detail: m }) => {
   wasLive = live;
   $('pad').classList.toggle('idle', !live);
   $('pad').classList.toggle('mine', live);
-  $('pad').classList.toggle('nopower', live && !m.power);
+  pad.charges = live && m.s === 'active' && m.power;
   $('wait').hidden = live;
   $('wait-who').textContent = mine ? 'Zug vorbei' : `${m.pig} ist dran`;
-  $('turn').textContent = !live ? `Runde ${m.round}` : m.s === 'ready' ? 'Knopf drücken!'
+  $('turn').textContent = !live ? `Runde ${m.round}` : m.s === 'ready' ? 'Lauf los!'
     : m.s === 'retreat' ? `${m.steer ? 'Lenken!' : 'Lauf!'} ${m.left} s` : `${m.left} s · ${Math.round(m.march)} m`;
-  $('gear').hidden = !(live && m.s === 'active');
+  $('gear').disabled = !(live && m.s === 'active');
   if (!live || m.s !== 'active') $('arms').hidden = true;
-  $('gear').textContent = `${m.weapon}${m.n < 0 ? '' : ` ×${m.n}`} · ${m.aim}°`;
+  $('gear').textContent = `${m.weapon}${m.n < 0 ? '' : ` ×${m.n}`} ▾`;
 });
 link.addEventListener('fx', ({ detail: m }) => {
   haptic(Math.min(400, Number(m.ms) || 0));
@@ -133,9 +133,16 @@ $('sheet-ok').addEventListener('click', () => {
   $('sheet').hidden = true;
 });
 $('leave').addEventListener('click', () => { link.leave(); store.set('code', ''); mySlot = -1; $('sheet').hidden = true; $('join-msg').textContent = 'Du hast die Truppe verlassen.'; show('join'); });
-const canFullscreen = Boolean(document.documentElement.requestFullscreen); // fehlt auf iPhones
-$('fullscreen').hidden = !canFullscreen;
-$('fullscreen').addEventListener('click', () => { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen().catch(() => {}); });
+const page = document.documentElement;
+const enterFull = page.requestFullscreen ?? page.webkitRequestFullscreen; // fehlt auf iPhones
+const explainFull = () => { $('tip').hidden = false; };
+$('fullscreen').hidden = Boolean(navigator.standalone) || matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches;
+$('fullscreen').addEventListener('click', () => {
+  if (document.fullscreenElement ?? document.webkitFullscreenElement) (document.exitFullscreen ?? document.webkitExitFullscreen).call(document);
+  else if (!enterFull) explainFull();
+  else try { enterFull.call(page, { navigationUI: 'hide' })?.catch(explainFull); } catch { explainFull(); }
+});
+$('tip-ok').addEventListener('click', () => { $('tip').hidden = true; });
 
 // Bildschirm wach halten: Browser erlauben das nur auf HTTPS-Seiten (Relay).
 async function keepAwake() { try { await navigator.wakeLock?.request('screen'); } catch { /* dann eben nicht */ } }

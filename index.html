@@ -16,6 +16,9 @@
   #turn { display: none; position: absolute; inset: 0; z-index: 2; place-content: center; text-align: center; padding: 24px; background: #2c3419; font-size: 24px; }
   #turn b { display: block; font-size: 64px; line-height: 1.2; }
   @media (orientation: portrait) and (pointer: coarse) { #turn { display: grid; } }
+  #full { position: absolute; display: none; z-index: 1; opacity: 0; border: 0; padding: 0; touch-action: manipulation; }
+  #tip { display: none; position: absolute; inset: 0; z-index: 3; place-content: center; justify-items: center; gap: 18px; text-align: center; padding: 24px; background: #15170fee; line-height: 1.5; }
+  #tip button { font: inherit; min-height: 48px; padding: 0 24px; border: 0; background: #f0c33c; color: #23241d; }
   #credit { font-size: 14px; opacity: .75; max-width: 40em; }
   progress { width: min(320px, 70vw); height: 22px; accent-color: #f0c33c; }
 </style>
@@ -26,6 +29,8 @@
 <body>
 <canvas id="canvas"></canvas>
 <div id="status"><span id="notice">Schweine werden geweckt …</span><progress id="progress"></progress><span id="credit">Stimmen: KI-Platzhalter. Stimmen und einige Geräusche: elevenlabs.io</span></div>
+<button id="full" aria-label="Vollbild"></button>
+<div id="tip"><span>Dieser Browser kann kein Vollbild auf Knopfdruck.<br>So geht es trotzdem: „Teilen“ antippen, dann „Zum Home-Bildschirm“<br>und das Spiel von dort starten.</span><button>Verstanden</button></div>
 <div id="turn"><span><b>⟳</b>Bitte quer halten.<br>Schweine kämpfen im Breitbild.</span></div>
 <script>
 // Im Heimnetz läuft der Relay ohne HTTPS, und dort sperren Browser AudioWorklets.
@@ -52,14 +57,16 @@ const prepare = async () => {
   const cfg = r?.ok ? await r.json().catch(() => null) : null;
   if (cfg?.mode !== 'p2p') return;
   window.rpwConfig = cfg;
-  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+  // Nach einer neuen Fassung nicht erst das alte Spiel aus dem Speicher starten.
+  if (cfg.version && 'caches' in window) for (const k of await caches.keys()) if (k.startsWith('rpw-') && k !== cfg.version) await caches.delete(k);
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').then(r => r.update()).catch(() => {});
   if (!('DecompressionStream' in window)) throw new Error('Dieses Gerät ist zu alt. Nötig ist iPadOS 16.4 oder neuer.');
   // Kleiner Download: vorab gepackte Dateien im Browser entpacken.
   const plain = window.fetch.bind(window);
   window.fetch = async (input, init) => {
     const name = String(input?.url ?? input).split('?')[0].split('/').pop();
     if (!cfg.gz.includes(name)) return plain(input, init);
-    const packed = await plain(name + '.gz', init);
+    const packed = await plain(`${name}.gz?v=${cfg.version ?? ''}`, init);
     return new Response(packed.body.pipeThrough(new DecompressionStream('gzip')), { headers: { 'Content-Type': name.endsWith('.wasm') ? 'application/wasm' : 'application/octet-stream' } });
   };
   await load('lib/peerjs.min.js'); await load('peer_host.js');
@@ -68,9 +75,23 @@ const notice = document.getElementById('notice'), bar = document.getElementById(
 const fail = err => { console.error(err); bar.hidden = true; notice.textContent = 'Start fehlgeschlagen: ' + (err?.message ?? err); };
 const missing = Engine.getMissingFeatures({ threads: false }).filter(m => !m.startsWith('Secure Context'));
 if (missing.length) fail(missing.join(', '));
-else prepare().then(() => new Engine({"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":11346768,"index.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4}).startGame({
+else prepare().then(() => new Engine({"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":11358576,"index.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4}).startGame({
   onProgress(now, total) { if (total > 0) { bar.max = total; bar.value = now; } },
 })).then(() => document.getElementById('status').remove(), fail);
+// Vollbild geht nur direkt aus einer Berührung. Das Spiel meldet, wo sein Knopf
+// liegt (fullscreen_button.gd), und genau dort liegt dieser hier unsichtbar darüber.
+if (!navigator.standalone && !matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches) {
+  const full = document.getElementById('full'), tip = document.getElementById('tip'), page = document.documentElement;
+  const enter = page.requestFullscreen ?? page.webkitRequestFullscreen, leave = document.exitFullscreen ?? document.webkitExitFullscreen;
+  const explain = () => { tip.style.display = 'grid'; };
+  window.rpwFull = (x, y, w, h) => Object.assign(full.style, { display: w ? 'block' : 'none', left: `${x * 100}%`, top: `${y * 100}%`, width: `${w * 100}%`, height: `${h * 100}%` });
+  full.addEventListener('click', () => {
+    if (document.fullscreenElement ?? document.webkitFullscreenElement) leave.call(document);
+    else if (!enter) explain();
+    else try { enter.call(page, { navigationUI: 'hide' })?.catch(explain); } catch { explain(); }
+  });
+  tip.querySelector('button').addEventListener('click', () => { tip.style.display = 'none'; });
+}
 // iPad: Auto-Sperre verhindern (nur mit HTTPS erlaubt) und Gesten-Zoom abschalten.
 const awake = () => navigator.wakeLock?.request('screen').catch(() => {});
 document.addEventListener('pointerdown', awake, { once: true });

@@ -1,6 +1,6 @@
 # Retro Pig War
 
-Nostalgisches 3D-Schweinekriegsspiel für das iPad. Bis zu vier Handys werden zum Controller, ohne App. Testfassung 0.9.0.
+Nostalgisches 3D-Schweinekriegsspiel für das iPad. Bis zu fünf Handys werden zum Controller, ohne App. Testfassung 0.10.0.
 
 ## Spielen
 
@@ -10,7 +10,14 @@ Nostalgisches 3D-Schweinekriegsspiel für das iPad. Bis zu vier Handys werden zu
 
 Kein Handy zur Hand? „Ohne Handy mitspielen“ blendet die Steuerung auf dem iPad ein.
 
-**Vollbild:** in Safari „Teilen“ und dann „Zum Home-Bildschirm“. Nach dem ersten Laden startet das Spiel auch ohne Internet, Handys brauchen zum Anmelden aber eine Verbindung.
+## Steuerung
+
+- **Laufen:** Daumen links auflegen und schieben.
+- **Zielen:** in der Mitte wischen. Langsam geht es genauer, schnell dreht weit.
+- **Feuer:** gedrückt halten lädt auf, loslassen schießt. Vom Knopf wegziehen bricht ab.
+- **Karte** zeigt am iPad die ganze Insel, **Hüpf** springt, der Waffenname öffnet die Waffenliste.
+
+**Vollbild:** Knopf oben rechts. iPhones erlauben das im Browser nicht, dort hilft „Teilen“ und dann „Zum Home-Bildschirm“. Nach dem ersten Laden startet das Spiel auch ohne Internet, Handys brauchen zum Anmelden aber eine Verbindung.
 
 ## Hinweise
 

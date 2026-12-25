@@ -3,11 +3,8 @@
 
 :root {
   --slot: #8d8d80;
-  --shell: #a9a79a; --shell-hi: #c9c7ba; --shell-lo: #75746a;
-  --key: #4a4b45; --key-hi: #6a6b62; --key-lo: #24251f;
+  --line: #7f9a86; --field: #34442f; --light: #c6d2e4; --cream: #f0eede;
   --ink: #23241d; --paper: #ece4c8; --olive: #4d5a34; --alarm: #c43a26;
-  /* Kantenlänge von Steuerkreuz und Knopffeld: immer quadratisch, passt in Breite und Höhe */
-  --pad: min(330px, 100vh - 94px, (100vw - 56px - env(safe-area-inset-left) - env(safe-area-inset-right)) * .335);
 }
 * { box-sizing: border-box; margin: 0; -webkit-tap-highlight-color: transparent; }
 [hidden] { display: none !important; }
@@ -46,68 +43,63 @@ input::placeholder { color: #8b8262; }
 .plain { min-height: 44px; background: none; text-decoration: underline; }
 #join-msg { min-height: 1.3em; color: #ffd9a0; }
 
-/* Controller, Querformat */
+/* Controller, Querformat: links laufen, Mitte zielen, rechts Knöpfe */
 #pad {
-  background: linear-gradient(#0000 60%, #0003), var(--shell);
-  box-shadow: inset 0 5px 0 var(--shell-hi), inset 0 -6px 0 var(--shell-lo);
-  padding: calc(env(safe-area-inset-top) + 8px) calc(env(safe-area-inset-right) + 14px) calc(env(safe-area-inset-bottom) + 10px) calc(env(safe-area-inset-left) + 14px);
-  gap: 8px 14px; touch-action: none;
-  grid: "sl head sr" 54px "dpad mid faces" 1fr / minmax(0, 1fr) minmax(170px, .85fr) minmax(0, 1fr);
+  background: #26301d; color: var(--paper);
+  padding: calc(env(safe-area-inset-top) + 8px) calc(env(safe-area-inset-right) + 12px) calc(env(safe-area-inset-bottom) + 10px) calc(env(safe-area-inset-left) + 12px);
+  gap: 8px; touch-action: none;
+  grid: "head head head head" 46px "tools tools tools tools" 46px "stick aim map fire" minmax(0, 2fr) "stick aim jump fire" minmax(0, 3fr) / minmax(0, 1.3fr) minmax(0, 1.35fr) minmax(0, .6fr) minmax(0, 1fr);
 }
-header {
-  grid-area: head; display: flex; align-items: center; gap: 8px; padding: 0 0 0 10px; min-width: 0;
-  background: #20241a; color: #c6dc8f; box-shadow: inset 3px 3px 0 #0b0d08;
-}
-#led { flex: none; width: 14px; height: 14px; border-radius: 50%; background: var(--slot); box-shadow: 0 0 8px var(--slot); }
-#who { flex: 1; min-width: 0; display: grid; line-height: 1.15; }
+#pad button { border-radius: 14px; }
+#pad > header { grid-area: head; display: flex; align-items: center; gap: 10px; padding: 0 4px 0 14px; min-width: 0; border-radius: 14px; background: color-mix(in srgb, var(--slot) 72%, #15170f); color: #fff8e6; }
+#led { flex: none; width: 12px; height: 12px; border-radius: 50%; background: #fff8e6; }
+#who { flex: 1; min-width: 0; display: flex; align-items: baseline; gap: 12px; }
 #who span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-#turn { color: #f0c33c; } #turn:empty { display: none; }
+#me { font: 400 20px Stencil, Impact, sans-serif; flex: 0 1 auto; } #turn { flex: 1 1 auto; font-size: 18px; } #turn:empty { display: none; }
 #net { font-size: 14px; white-space: nowrap; }
-#menu { flex: none; width: 44px; height: 44px; background: none; font-size: 26px; }
-.key {
-  width: 100%; min-height: 46px; background: var(--key); color: #eeead9; font-size: 16px;
-  box-shadow: inset 2px 2px 0 var(--key-hi), inset -3px -3px 0 var(--key-lo);
-}
-.held.key { background: #35362f; box-shadow: inset 3px 3px 0 var(--key-lo); transform: translateY(1px); }
-.shoulder.left { grid-area: sl; } .shoulder.right { grid-area: sr; }
+#menu { flex: none; width: 46px; height: 46px; background: none; font-size: 26px; }
 
-#dpad { grid-area: dpad; place-self: center; width: var(--pad); height: var(--pad); touch-action: none; }
-#dpad svg { width: 100%; height: 100%; display: block; pointer-events: none; }
-.well { fill: #918f83; } .cross { fill: var(--key); stroke: var(--key-lo); stroke-width: 4; }
-.arrow { fill: #7e7f75; } .arrow.on { fill: #f0c33c; }
-#nub { fill: var(--slot); stroke: var(--key-lo); stroke-width: 4; }
+#fullscreen { flex: none; height: 34px; padding: 0 12px; display: flex; align-items: center; gap: 8px; background: #0004; font-size: 15px; }
+#pad #fullscreen { border-radius: 10px; }
+#fullscreen svg { width: 18px; fill: none; stroke: currentColor; stroke-width: 2.6; }
 
-#gear { min-height: 44px; padding: 4px 8px; line-height: 1.15; background: #20241a; color: #f0c33c; box-shadow: inset 3px 3px 0 #0b0d08; }
-.nopower .power { visibility: hidden; }
-#mid { grid-area: mid; display: grid; gap: 8px; align-content: center; min-width: 0; }
-.aim { display: grid; gap: 8px; }
-.aim .key { min-height: clamp(44px, 14vh, 62px); }
-#power { height: 48px; background: #20241a; box-shadow: inset 3px 3px 0 #0b0d08; padding: 6px; touch-action: none; }
-#power i { display: block; height: 100%; width: 50%; background: repeating-linear-gradient(90deg, #0000 0 8px, #20241a 8px 10px), linear-gradient(90deg, #7fae3c, #f0c33c 55%, #d8402f) 0 0 / var(--full, 200%) 100%; }
-.power span { display: block; text-align: center; margin-top: 4px; }
+#tools { grid-area: tools; display: flex; gap: 8px; min-width: 0; }
+#tools button { min-height: 44px; padding: 0 16px; background: #3b4a30; font-size: 16px; white-space: nowrap; }
+#tools small { opacity: .75; margin-left: 6px; font-size: 13px; }
+#gear { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; color: #f0c33c; text-align: left; }
+#pad #tools .held { background: #5a6b45; }
 
-#faces { grid-area: faces; place-self: center; position: relative; width: var(--pad); height: var(--pad); touch-action: none; }
-.face {
-  position: absolute; width: 36%; height: 36%; border-radius: 50%; padding: 0; color: #fff6de;
-  background: var(--c); box-shadow: inset 0 5px 0 #fff4, inset 0 -7px 0 #0004, 0 4px 0 #55544b;
-}
-.face b { font: 400 calc(var(--pad) * .073) Stencil, Impact, sans-serif; pointer-events: none; }
-.held.face { transform: translateY(4px); box-shadow: inset 0 7px 0 #0004; }
-.fire { --c: var(--alarm); width: 46%; height: 46%; right: 0; top: 27%; }
-.fire b { font-size: calc(var(--pad) * .108); }
-.jump { --c: #4c7f33; left: 17%; bottom: 0; } .special { --c: #b07a17; left: 17%; top: 0; }
-.back { --c: #5a6673; left: 0; top: 36%; width: 29%; height: 29%; }
-.back b { font-size: calc(var(--pad) * .052); }
+.field { position: relative; min-width: 0; min-height: 0; border-radius: 18px; touch-action: none; overflow: hidden; }
+.field span { pointer-events: none; opacity: .85; }
+#stick { grid-area: stick; display: grid; place-items: center; background: var(--field); border: 3px solid var(--line); }
+#stick > span { position: absolute; left: 14px; top: 10px; }
+#well { width: min(58%, 150px); aspect-ratio: 1; border-radius: 50%; display: grid; place-items: center; background: #ffffff1c; pointer-events: none; }
+#nub { width: 72%; aspect-ratio: 1; border-radius: 50%; background: var(--light); }
+#aim { grid-area: aim; display: grid; place-items: center; padding: 10px; text-align: center; border: 3px dashed #6d7f68; }
+#aim.held { background: #ffffff10; border-color: #f0c33c; }
+
+.map, .jump, .fire { min-width: 0; padding: 4px; font: 400 clamp(17px, 2.6vw, 26px) Stencil, Impact, sans-serif; color: var(--ink); }
+.map { grid-area: map; background: var(--light); } .jump { grid-area: jump; background: var(--cream); }
+.fire { grid-area: fire; position: relative; overflow: hidden; background: #dd3d33; color: #fff8e6; display: grid; align-content: center; justify-items: center; gap: 6px; }
+#pad .fire { border-radius: 20px; }
+.fire b { font: 400 clamp(22px, 4.2vw, 40px) Stencil, Impact, sans-serif; } .fire small { font: 14px Funk, monospace; min-height: 1.3em; }
+.charges .fire.held b { font-size: clamp(16px, 2.5vw, 25px); } .fire small { text-align: center; line-height: 1.15; }
+.fire b, .fire small { position: relative; pointer-events: none; }
+/* Füllt sich im selben Takt wie der Wumms im Spiel (CHARGE_S). */
+.fire > i { position: absolute; inset: 0; background: #a8590f; transform: scaleY(0); transform-origin: bottom; pointer-events: none; }
+.charges .fire.held > i { transform: none; transition: transform 1.5s linear; }
+.charges .fire.off { background: #5b5a50; } .charges .fire.off > i { opacity: .25; }
+.map.held, .jump.held, .fire.held { filter: brightness(.86); }
 
 /* Fremder Zug: alles außer „Grunz“ ist stillgelegt */
-.idle .shoulder, .idle #dpad, .idle #mid, .idle .face:not(.special) { opacity: .28; pointer-events: none; }
-#wait { grid-area: mid; z-index: 1; align-self: center; display: grid; gap: 6px; padding: 12px; text-align: center; background: #20241a; color: #c6dc8f; box-shadow: inset 3px 3px 0 #0b0d08; }
-#wait b { font: 400 20px Stencil, Impact, sans-serif; color: #f0c33c; } #wait span { font-size: 14px; }
-.mine header { box-shadow: inset 3px 3px 0 #0b0d08, 0 0 0 4px #f0c33c; }
+.idle .field, .idle .map, .idle .jump, .idle .fire, .idle .back, .idle #gear { opacity: .3; pointer-events: none; }
+#wait { grid-area: aim; grid-column: 1 / -1; z-index: 1; place-self: center; display: grid; gap: 6px; padding: 16px 24px; border-radius: 18px; text-align: center; background: #15170fe6; }
+#wait b { font: 400 24px Stencil, Impact, sans-serif; color: #f0c33c; } #wait span { font-size: 15px; }
+.mine > header { box-shadow: 0 0 0 3px #f0c33c; }
 
 /* Überlagerungen */
 #lobby, #sheet, #lost { position: absolute; inset: 0; z-index: 2; display: grid; align-content: center; justify-items: center; gap: 10px; padding: 16px; }
-#lobby { top: calc(env(safe-area-inset-top) + 68px); background: var(--olive); color: var(--paper); }
+#lobby { top: calc(env(safe-area-inset-top) + 60px); background: var(--olive); color: var(--paper); }
 #roster { list-style: none; padding: 0; display: grid; gap: 6px; width: min(420px, 100%); }
 #roster li { display: flex; gap: 10px; align-items: center; padding: 6px 10px; background: #0003; }
 #roster li::before { content: ""; width: 14px; height: 14px; background: var(--c); }
@@ -124,7 +116,7 @@ h2 { font: 400 clamp(26px, 8vmin, 44px)/1 Stencil, Impact, sans-serif; color: #f
 #squad-dot { position: absolute; right: -6px; top: -6px; width: 20px; height: 20px; border-radius: 50%; background: #f0c33c; }
 #squad { position: absolute; inset: 0; z-index: 3; display: grid; grid-template-rows: auto 1fr; background: var(--olive); color: var(--paper);
   padding: calc(env(safe-area-inset-top) + 8px) calc(env(safe-area-inset-right) + 14px) env(safe-area-inset-bottom) calc(env(safe-area-inset-left) + 14px); }
-.bar { grid-area: auto; background: none; box-shadow: none; color: var(--paper); justify-content: space-between; padding: 0; }
+.bar { display: flex; align-items: center; gap: 8px; color: var(--paper); justify-content: space-between; padding: 0; }
 .bar b { font: 400 19px Stencil, Impact, sans-serif; color: #f0c33c; }
 #squad-list { overflow: auto; touch-action: pan-y; display: grid; gap: 10px; align-content: start; padding-bottom: 20px; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); }
 .pig { background: #0003; padding: 12px; display: grid; gap: 6px; border-left: 8px solid var(--slot); }
@@ -138,18 +130,20 @@ h2 { font: 400 clamp(26px, 8vmin, 44px)/1 Stencil, Impact, sans-serif; color: #f
 select { font: inherit; min-height: 44px; background: var(--paper); color: var(--ink); border: 0; border-radius: 0; padding: 0 8px; max-width: 100%; }
 #sheet { background: var(--olive); color: var(--paper); z-index: 3; }
 #sheet label { width: min(340px, 100%); }
+#tip { position: absolute; inset: 0; z-index: 4; display: grid; align-content: center; justify-items: center; gap: 12px; padding: 20px; background: #15170ff5; text-align: center; } #tip p { max-width: 34em; }
 #lost { background: #1a1410e6; color: #ffd9a0; z-index: 4; }
 #lost b { font: 400 40px Stencil, Impact, sans-serif; color: #ff8a5c; }
 
 @media (orientation: landscape) { .mine #net, .idle #net { display: none; } }
-@media (orientation: landscape) and (max-width: 640px) { #net { display: none; } header { gap: 6px; padding-left: 6px; font-size: 15px; } #menu { width: 34px; } #led { width: 10px; height: 10px; } }
+/* Niedrige Bildschirme, etwa quer mit Adressleiste */
+@media (orientation: landscape) and (max-height: 330px) { #pad { grid-template-rows: 40px 40px minmax(0, 2fr) minmax(0, 3fr); gap: 6px; } #tools button { min-height: 40px; } #menu { height: 40px; } }
 
-/* Hochformat */
+/* Hochformat: Zielfläche oben, Daumen unten */
 @media (orientation: portrait) {
-  :root { --pad: min(300px, (100vw - 40px) / 2); }
-  #pad { grid: "head head" 58px "sl sr" 56px "mid mid" 1fr "dpad faces" auto / 1fr 1fr; gap: 12px; padding-bottom: calc(env(safe-area-inset-bottom) + 7vh); }
-  .shoulder .key { height: 100%; }
-  .aim .key { min-height: 62px; } #mid { gap: 16px; } #power { height: 60px; }
+  #pad { grid: "head head head" 50px "tools tools tools" 50px "aim aim aim" minmax(0, 1fr) "stick map fire" minmax(0, .5fr) "stick jump fire" minmax(0, .7fr) / minmax(0, 1.5fr) minmax(0, .85fr) minmax(0, 1.15fr); padding-bottom: calc(env(safe-area-inset-bottom) + 4vh); }
+  #tools button { padding: 0 10px; font-size: 15px; } #tools small { display: none; }
+  .fire b { font-size: 25px; } .fire small { font-size: 12px; } #net, #fullscreen span { display: none; }
+  .charges .fire.held b { font-size: 17px; }
 }
 
 #help { width: min(420px, 100%); background: #0003; padding: 8px 12px; } #help summary { min-height: 44px; display: grid; align-items: center; cursor: pointer; } #help p { margin: 6px 0; line-height: 1.35; }
